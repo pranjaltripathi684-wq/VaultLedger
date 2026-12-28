@@ -167,6 +167,15 @@ Then open http://127.0.0.1:5000. The database (`finance.db`) is created next to 
 | `VAULTLEDGER_DEBUG` | off | Set to `1` for Flask debug mode (development only) |
 | `VAULTLEDGER_SECRET_KEY` | random per run | Session key for the older `/legacy` pages |
 
+### Running the tests
+
+```bash
+pip install pytest
+pytest
+```
+
+The tests use a temporary database, so they never touch `finance.db`.
+
 ### Changing the interface
 
 The built interface is included in `frontend/dist`, so Node is only needed if you change it:
@@ -211,7 +220,7 @@ This produces `dist/VaultLedger.exe`. It keeps its `finance.db` next to the exe.
 | Recurring detection | `intelligence.py` → `detect_recurring` | Groups entries by normalized name, checks the gaps between dates match a cadence and the amounts are similar, predicts the next date |
 | Forecast | `intelligence.py` → `build_forecast` | Everyday spending pace (smoothed early in the month with last month's) + bills still due = month-end estimate, budget pacing and free to spend |
 | Notes | `intelligence.py` → `build_insights` | Ranks observations by importance and writes them as sentences |
-| Ledger seal | `app.py` → `compute_row_hash` | SHA-256 over each entry plus the previous entry's hash; verified on every load |
+| Ledger seal | `app.py` → `compute_row_hash` | SHA-256 over each entry plus the previous entry's hash; verified on every load. It flags entries changed outside the app, but has no secret key, so it won't stop someone who recalculates the whole chain |
 | Duplicates and outliers | `app.py` → `detect_anomalies` | Same description, amount, currency and direction within two days (habitual purchases only on the same day), and expenses 2 standard deviations above their category's average |
 | FX gains | `app.py` → `calculate_fx_holdings_and_gains` | Weighted-average cost per currency, marked to the current rate |
 
@@ -226,6 +235,7 @@ VaultLedger/
 ├── db.py                      SQLite connection and setup
 ├── schema.sql                 Database tables
 ├── requirements.txt
+├── tests/                     pytest suite: ledger seal, API, parser, recurring detection
 ├── Start-FinanceTracker.bat   Windows launcher
 ├── Start-FinanceTracker.vbs   Windows launcher without a console window
 ├── CreateDesktopShortcut.bat  Puts a launcher shortcut on the desktop
