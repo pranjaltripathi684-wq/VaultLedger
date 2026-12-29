@@ -30,11 +30,9 @@ RULES = [('swiggy', 'Food & Dining'), ('zomato', 'Food & Dining'), ('uber', 'Tra
 
 
 def month_start(d, back):
-    y, m = d.year, d.month - back
-    while m <= 0:
-        m += 12
-        y -= 1
-    return date(y, m, 1)
+    """First day of the month `back` months before d. A negative `back` looks ahead."""
+    months = d.year * 12 + d.month - 1 - back
+    return date(months // 12, months % 12 + 1, 1)
 
 
 def build_transactions(today):
